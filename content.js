@@ -269,11 +269,6 @@ function matchIndexedField(clues) {
         if (re.test(attr)) return { arrayKey: "education", field: rule.field, index: 0 };
       }
     }
-    for (const rule of UNINDEXED_EXPERIENCE_RULES) {
-      for (const re of rule.patterns) {
-        if (re.test(attr)) return { arrayKey: "experience", field: rule.field, index: 0 };
-      }
-    }
   }
   return null;
 }
