@@ -65,7 +65,8 @@ resume-filler/
 - **Manifest V3**：Chrome Extension 最新標準
 - **純原生 JS**：無框架、無依賴、無 build 步驟
 - **本地儲存**：chrome.storage.local，資料不會上傳到任何地方
-- **欄位比對策略**：autocomplete → name/id → label/placeholder → ATS 專屬規則
+- **欄位比對策略**：autocomplete → name/id → label/placeholder → 帶編號欄位（School1→education[0]）→ 不帶編號欄位（PName→education[0]）
+- **Select 自動對照**：內部值自動展開為中英文別名匹配目標頁面選項（如 bachelor → 學士/大學）
 
 ## 開發
 

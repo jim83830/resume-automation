@@ -58,6 +58,8 @@ resume-filler/
 2. **name / id 屬性**：以分隔符為邊界的 word-boundary 比對（避免 school_name 誤判為 name）
 3. **label / placeholder 文字**：英文用 word boundary，中文用精確匹配（避免「姓」匹配「姓名」）
 4. **帶編號欄位**：偵測 School1、Major2 等帶數字後綴的欄位，自動對應到 education/experience 陣列的對應 index
+5. **不帶編號欄位**：偵測 PName、PArea 等固定名稱欄位，預設對應第一筆（index=0）
+6. **Select 值對照**：內部值（如 bachelor）透過 VALUE_ALIASES 展開為多種顯示文字（學士、大學、bachelor）進行匹配
 
 關鍵字涵蓋中英文：
 - 姓：last_name, family_name, surname, 姓, 姓氏
@@ -101,13 +103,16 @@ resume-filler/
       {
         "school": "",
         "degree": "",
+        "ownership": "",
         "major": "",
         "session": "",
         "status": "",
         "from": "",
         "to": "",
         "gpa": "",
-        "thesis": ""
+        "expertise": "",
+        "thesis": "",
+        "abstract": ""
       }
     ],
 
