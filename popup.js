@@ -130,6 +130,14 @@ document.addEventListener("DOMContentLoaded", () => {
         <label>發證單位</label>
         <input type="text" name="cert-issuer" value="${escapeHtml(data.issuer || "")}">
       </div>
+      <div class="form-group">
+        <label>發照日期</label>
+        <input type="date" name="cert-date" value="${escapeHtml(data.date || "")}">
+      </div>
+      <div class="form-group">
+        <label>到期日</label>
+        <input type="date" name="cert-expiry" value="${escapeHtml(data.expiry || "")}" placeholder="無期限可留空">
+      </div>
     `;
     card.querySelector(".remove-btn").addEventListener("click", () => {
       if (document.querySelectorAll("#certificate-list .entry-card").length > 1) {
@@ -205,6 +213,8 @@ document.addEventListener("DOMContentLoaded", () => {
       certificates.push({
         name: card.querySelector('[name="cert-name"]').value.trim(),
         issuer: card.querySelector('[name="cert-issuer"]').value.trim(),
+        date: card.querySelector('[name="cert-date"]').value.trim(),
+        expiry: card.querySelector('[name="cert-expiry"]').value.trim(),
       });
     });
 

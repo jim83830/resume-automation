@@ -127,7 +127,7 @@ resume-filler/
       { "name": "", "level": "" }
     ],
     "certificates": [
-      { "name": "", "issuer": "" }
+      { "name": "", "issuer": "", "date": "", "expiry": "" }
     ],
     "salary": "",
     "available": "",
