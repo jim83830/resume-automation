@@ -20,13 +20,9 @@ resume-filler/
 ├── popup.js               # Popup 邏輯：履歷編輯、儲存、觸發填入
 ├── popup.css              # Popup 樣式
 ├── content.js             # 注入目標網頁：掃描表單、比對欄位、自動填入
-├── background.js          # Service Worker（可選，處理進階邏輯）
-├── rules/                 # 各 ATS 系統的專屬比對規則
-│   ├── generic.js         # 通用比對規則（name/label/placeholder 關鍵字）
-│   ├── greenhouse.js      # Greenhouse 專屬規則
-│   ├── lever.js           # Lever 專屬規則
-│   ├── workday.js         # Workday 專屬規則
-│   └── taleo.js           # Taleo (Oracle) 專屬規則
+├── background.js          # Service Worker
+├── rules/                 # 欄位比對規則
+│   └── generic.js         # 通用比對規則（name/label/placeholder 關鍵字）
 ├── icons/
 │   ├── icon16.png
 │   ├── icon48.png
@@ -59,25 +55,26 @@ resume-filler/
 
 分層比對策略：
 1. **autocomplete 屬性**（最精準）：標準化值如 given-name, email, tel
-2. **name / id 屬性**：常見命名如 first_name, email, phone
-3. **label / placeholder 文字**：中英文關鍵字比對
-4. **ATS 專屬規則**：偵測是哪套 ATS，套用專屬比對邏輯
+2. **name / id 屬性**：以分隔符為邊界的 word-boundary 比對（避免 school_name 誤判為 name）
+3. **label / placeholder 文字**：英文用 word boundary，中文用精確匹配（避免「姓」匹配「姓名」）
+4. **帶編號欄位**：偵測 School1、Major2 等帶數字後綴的欄位，自動對應到 education/experience 陣列的對應 index
 
-關鍵字必須涵蓋中英文：
+關鍵字涵蓋中英文：
 - 姓：last_name, family_name, surname, 姓, 姓氏
 - 名：first_name, given_name, 名
+- 姓名（合併）：full_name, fullname, 姓名
 - 信箱：email, e-mail, 電子郵件, 信箱
 - 電話：phone, tel, mobile, 手機, 電話, 聯絡電話
 - 地址：address, 地址, 通訊地址, 聯絡地址
 
-### 4. ATS 偵測
+### 4. ATS 偵測（尚未實作）
 
-透過頁面特徵辨識 ATS 系統：
-- **Greenhouse**：URL 含 `boards.greenhouse.io` 或 DOM 含特定 class
+未來計畫透過頁面特徵辨識 ATS 系統，套用專屬比對規則：
+- **Greenhouse**：URL 含 `boards.greenhouse.io`
 - **Lever**：URL 含 `jobs.lever.co`
 - **Workday**：DOM 含 `data-automation-id` 屬性
 - **Taleo**：URL 含 `taleo.net`
-- 無法辨識時 fallback 到通用規則
+- 目前所有頁面統一使用通用規則
 
 ## 資料結構
 
@@ -105,7 +102,10 @@ resume-filler/
         "school": "",
         "degree": "",
         "major": "",
-        "period": "",
+        "session": "",
+        "status": "",
+        "from": "",
+        "to": "",
         "gpa": "",
         "thesis": ""
       }
@@ -116,7 +116,8 @@ resume-filler/
       {
         "company": "",
         "title": "",
-        "period": "",
+        "from": "",
+        "to": "",
         "description": ""
       }
     ],

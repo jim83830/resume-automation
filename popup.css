@@ -151,6 +151,15 @@ body {
   margin-top: 4px;
 }
 
+.form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.form-group--half {
+  flex: 1;
+}
+
 .entry-card--inline {
   padding: 10px 12px;
 }
@@ -237,6 +246,10 @@ body {
 
 .toast.show {
   opacity: 1;
+}
+
+.toast.error {
+  background: #ff6b6b;
 }
 
 /* === Scrollbar === */

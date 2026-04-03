@@ -168,6 +168,59 @@ function highlightField(el) {
   }, 5000);
 }
 
+// ===== 帶編號欄位比對（education[0].school ↔ School1） =====
+
+const INDEXED_EDUCATION_RULES = [
+  { field: "school", patterns: [/^school(\d+)$/i] },
+  { field: "major", patterns: [/^major(\d+)$/i] },
+  { field: "degree", patterns: [/^(?:education_)?degree(\d+)$/i] },
+  { field: "session", patterns: [/^(?:edu_?)?(?:type|session|sdn)(\d+)$/i] },
+  { field: "status", patterns: [/^graduate(\d+)$/i, /^edu_?status(\d+)$/i] },
+  { field: "gpa", patterns: [/^gpa(\d+)$/i] },
+  { field: "thesis", patterns: [/^thesis(\d+)$/i, /^paper(\d+)$/i] },
+  { field: "from", patterns: [/^education_?from(\d+)$/i, /^edu_?start(\d+)$/i] },
+  { field: "to", patterns: [/^education_?to(\d+)$/i, /^edu_?end(\d+)$/i] },
+];
+
+const INDEXED_EXPERIENCE_RULES = [
+  { field: "company", patterns: [/^company(\d+)$/i, /^employer(\d+)$/i] },
+  { field: "title", patterns: [/^(?:job_?)?title(\d+)$/i, /^position(\d+)$/i] },
+  { field: "description", patterns: [/^(?:job_?)?desc(?:ription)?(\d+)$/i, /^duty(\d+)$/i, /^duties(\d+)$/i] },
+  { field: "from", patterns: [/^(?:job_?|work_?|exp_?)?(?:start|from)(\d+)$/i] },
+  { field: "to", patterns: [/^(?:job_?|work_?|exp_?)?(?:end|to)(\d+)$/i] },
+];
+
+/**
+ * 偵測帶數字後綴的欄位，回傳 { arrayKey, field, index } 或 null
+ * 例：name="School1" → { arrayKey: "education", field: "school", index: 0 }
+ */
+function matchIndexedField(clues) {
+  const candidates = [clues.name, clues.id];
+
+  for (const attr of candidates) {
+    if (!attr) continue;
+    for (const rule of INDEXED_EDUCATION_RULES) {
+      for (const re of rule.patterns) {
+        const m = attr.match(re);
+        if (m) return { arrayKey: "education", field: rule.field, index: parseInt(m[1]) - 1 };
+      }
+    }
+    for (const rule of INDEXED_EXPERIENCE_RULES) {
+      for (const re of rule.patterns) {
+        const m = attr.match(re);
+        if (m) return { arrayKey: "experience", field: rule.field, index: parseInt(m[1]) - 1 };
+      }
+    }
+  }
+  return null;
+}
+
+function resolveIndexedValue(match, data) {
+  const arr = data[match.arrayKey];
+  if (!Array.isArray(arr) || !arr[match.index]) return "";
+  return arr[match.index][match.field] || "";
+}
+
 // ===== 掃描 & 填入流程 =====
 
 function resolveValue(matchedKey, data) {
@@ -176,7 +229,27 @@ function resolveValue(matchedKey, data) {
     const parts = [data.lastName, data.firstName].filter(Boolean);
     return parts.join(" ") || "";
   }
-  return data[matchedKey] || "";
+
+  const val = data[matchedKey];
+
+  // 陣列欄位序列化為字串
+  if (Array.isArray(val)) {
+    if (matchedKey === "languages") {
+      return val
+        .filter((l) => l.name)
+        .map((l) => (l.level ? `${l.name} (${l.level})` : l.name))
+        .join(", ");
+    }
+    if (matchedKey === "certificates") {
+      return val
+        .filter((c) => c.name)
+        .map((c) => (c.issuer ? `${c.name} - ${c.issuer}` : c.name))
+        .join(", ");
+    }
+    return "";
+  }
+
+  return val || "";
 }
 
 function scanAndFill(data) {
@@ -187,19 +260,22 @@ function scanAndFill(data) {
   let filled = 0;
   let skipped = 0;
   const details = [];
+  const filledKeys = new Set();
 
   elements.forEach((el) => {
     if (!isVisible(el)) return;
 
     const clues = getFieldClues(el);
-    const matchedKey = matchField(clues, GENERIC_RULES);
 
-    if (matchedKey) {
+    // 1. 先嘗試一般比對（flat fields）
+    const matchedKey = matchField(clues, GENERIC_RULES);
+    if (matchedKey && !filledKeys.has(matchedKey)) {
       const value = resolveValue(matchedKey, data);
       if (value) {
         const success = fillField(el, value);
         if (success) {
           filled++;
+          filledKeys.add(matchedKey);
           details.push({ field: matchedKey, status: "filled" });
         } else {
           skipped++;
@@ -208,6 +284,26 @@ function scanAndFill(data) {
       } else {
         skipped++;
         details.push({ field: matchedKey, status: "skipped", reason: "no data" });
+      }
+      return;
+    }
+
+    // 2. 嘗試帶編號欄位比對（education[i].school ↔ School1）
+    const indexed = matchIndexedField(clues);
+    if (indexed) {
+      const idxKey = `${indexed.arrayKey}.${indexed.field}.${indexed.index}`;
+      if (filledKeys.has(idxKey)) return;
+      const value = resolveIndexedValue(indexed, data);
+      if (value) {
+        const success = fillField(el, value);
+        if (success) {
+          filled++;
+          filledKeys.add(idxKey);
+          details.push({ field: idxKey, status: "filled" });
+        } else {
+          skipped++;
+          details.push({ field: idxKey, status: "skipped", reason: "fill failed" });
+        }
       }
     }
   });

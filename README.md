@@ -33,15 +33,15 @@ cd resume-filler
 點擊工具列的擴充功能 icon → 填寫你的資料 → 儲存
 
 ### 自動填入
-開啟任何公司的招募頁面 → 點擊 icon → 點「自動填入」→ 完成
+開啟任何公司的招募頁面 → 點擊 icon → 點「一鍵填入」→ 完成
 
 ### 支援的招募系統
-- ✅ Greenhouse（Stripe, Figma, Notion 等外商常用）
-- ✅ Lever（新創常用）
-- ✅ Workday（Apple, Amazon, 台積電等大企業常用）
-- ✅ Taleo / Oracle（傳統大企業）
-- ✅ 104 人力銀行
-- ✅ 其他一般 HTML 表單（通用比對）
+- ✅ 一般 HTML 表單（通用比對規則）
+- ✅ 帶編號欄位的自建系統（如 School1、Major1）
+- 🔲 Greenhouse（計畫中）
+- 🔲 Lever（計畫中）
+- 🔲 Workday（計畫中）
+- 🔲 Taleo / Oracle（計畫中）
 
 ## 專案結構
 
@@ -52,13 +52,9 @@ resume-filler/
 ├── popup.js            # Popup 邏輯
 ├── popup.css           # Popup 樣式
 ├── content.js          # 注入目標網頁，執行表單掃描與填入
-├── background.js       # Service Worker（選用）
-├── rules/              # 各 ATS 的專屬比對規則
-│   ├── generic.js
-│   ├── greenhouse.js
-│   ├── lever.js
-│   ├── workday.js
-│   └── taleo.js
+├── background.js       # Service Worker
+├── rules/
+│   └── generic.js      # 通用比對規則
 ├── icons/
 ├── CLAUDE.md           # Claude Code 開發指引
 └── README.md
