@@ -41,6 +41,15 @@ document.addEventListener("DOMContentLoaded", () => {
         </select>
       </div>
       <div class="form-group">
+        <label>公私立</label>
+        <select name="edu-ownership">
+          <option value="">請選擇</option>
+          <option value="public"${data.ownership === "public" ? " selected" : ""}>國立</option>
+          <option value="private"${data.ownership === "private" ? " selected" : ""}>私立</option>
+          <option value="foreign"${data.ownership === "foreign" ? " selected" : ""}>國外</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label>科系</label>
         <input type="text" name="edu-major" value="${escapeHtml(data.major || "")}">
       </div>
@@ -213,6 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const entry = {
         school: card.querySelector('[name="edu-school"]').value.trim(),
         degree: card.querySelector('[name="edu-degree"]').value,
+        ownership: card.querySelector('[name="edu-ownership"]').value,
         major: card.querySelector('[name="edu-major"]').value.trim(),
         session: card.querySelector('[name="edu-session"]').value,
         status: card.querySelector('[name="edu-status"]').value,

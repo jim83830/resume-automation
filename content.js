@@ -124,29 +124,68 @@ function fillField(el, value) {
   return true;
 }
 
+/** 值對照表：將內部 value 展開為多種可能的顯示文字 */
+const VALUE_ALIASES = {
+  // 學位
+  highschool: ["高中", "高中職", "high school"],
+  associate: ["專科", "副學士", "associate"],
+  bachelor: ["學士", "大學", "bachelor", "bs", "ba"],
+  master: ["碩士", "master", "ms", "ma", "mba"],
+  phd: ["博士", "phd", "ph.d", "doctorate"],
+  // 性別
+  male: ["男", "男性", "male"],
+  female: ["女", "女性", "female"],
+  other: ["其他", "other"],
+  undisclosed: ["不透露", "不願透露", "prefer not to say"],
+  // 公私立
+  public: ["國立", "公立", "public", "national"],
+  private: ["私立", "private"],
+  foreign: ["國外", "海外", "foreign", "overseas"],
+  // 日夜校
+  day: ["日間", "日間部", "日校", "day"],
+  night: ["夜間", "夜間部", "夜校", "進修部", "進修", "night", "evening"],
+  // 畢業狀態
+  graduated: ["畢業", "已畢業", "graduated"],
+  attending: ["在學", "在學中", "就學中", "attending", "current"],
+  incomplete: ["肄業", "未完成", "incomplete", "dropped"],
+};
+
 function fillSelect(el, value) {
   const valueLower = value.toLowerCase();
+  // 展開所有可能的別名
+  const aliases = VALUE_ALIASES[valueLower] || VALUE_ALIASES[value] || [];
+  const candidates = [valueLower, ...aliases.map((a) => a.toLowerCase())];
+
   let matched = false;
 
-  // 嘗試直接 value 匹配
+  // 嘗試精確匹配（value 或 text）
   for (const opt of el.options) {
-    if (opt.value.toLowerCase() === valueLower || opt.textContent.trim().toLowerCase() === valueLower) {
-      el.value = opt.value;
-      matched = true;
-      break;
+    const optVal = opt.value.toLowerCase();
+    const optText = opt.textContent.trim().toLowerCase();
+    for (const c of candidates) {
+      if (optVal === c || optText === c) {
+        el.value = opt.value;
+        matched = true;
+        break;
+      }
     }
+    if (matched) break;
   }
+
   // 嘗試部分匹配
   if (!matched) {
     for (const opt of el.options) {
       const optText = opt.textContent.trim().toLowerCase();
       const optVal = opt.value.toLowerCase();
-      if (optText.includes(valueLower) || valueLower.includes(optText) ||
-          optVal.includes(valueLower) || valueLower.includes(optVal)) {
-        el.value = opt.value;
-        matched = true;
-        break;
+      for (const c of candidates) {
+        if (optText.includes(c) || c.includes(optText) ||
+            optVal.includes(c) || c.includes(optVal)) {
+          el.value = opt.value;
+          matched = true;
+          break;
+        }
       }
+      if (matched) break;
     }
   }
 
@@ -173,7 +212,8 @@ function highlightField(el) {
 const INDEXED_EDUCATION_RULES = [
   { field: "school", patterns: [/^school(\d+)$/i] },
   { field: "major", patterns: [/^major(\d+)$/i] },
-  { field: "degree", patterns: [/^(?:education_)?degree(\d+)$/i] },
+  { field: "degree", patterns: [/^education_?degree(\d+)$/i] },
+  { field: "ownership", patterns: [/^degree(\d+)$/i, /^(?:edu_?)?(?:num|ownership|category)(\d+)$/i] },
   { field: "session", patterns: [/^(?:edu_?)?(?:type|session|sdn)(\d+)$/i] },
   { field: "status", patterns: [/^graduate(\d+)$/i, /^edu_?status(\d+)$/i] },
   { field: "gpa", patterns: [/^gpa(\d+)$/i] },
@@ -294,6 +334,7 @@ function scanAndFill(data) {
       const idxKey = `${indexed.arrayKey}.${indexed.field}.${indexed.index}`;
       if (filledKeys.has(idxKey)) return;
       const value = resolveIndexedValue(indexed, data);
+      console.log("[履歷快填] indexed:", el.name, "→", idxKey, "value:", JSON.stringify(value));
       if (value) {
         const success = fillField(el, value);
         if (success) {
