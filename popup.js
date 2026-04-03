@@ -207,6 +207,40 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // --- Fill ---
+
+  const btnFill = document.getElementById("btn-fill");
+  btnFill.disabled = false;
+
+  btnFill.addEventListener("click", () => {
+    const resumeData = collectFormData();
+
+    // 先儲存再填入
+    chrome.storage.local.set({ resumeData }, () => {
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        if (!tabs[0]) {
+          showToast("找不到目標頁面");
+          return;
+        }
+        chrome.tabs.sendMessage(
+          tabs[0].id,
+          { action: "fillForm", data: resumeData },
+          (response) => {
+            if (chrome.runtime.lastError) {
+              showToast("無法連線，請重新整理頁面");
+              return;
+            }
+            if (response && response.status === "done") {
+              showToast(`已填入 ${response.filled} 個欄位，跳過 ${response.skipped} 個`);
+            }
+          }
+        );
+      });
+    });
+  });
+
+  // --- Load ---
+
   // Load on startup
   chrome.storage.local.get("resumeData", (result) => {
     loadFormData(result.resumeData);
