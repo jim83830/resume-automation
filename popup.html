@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <h1>履歷快填助手</h1>
+  </header>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="basic">基本資料</button>
+    <button class="tab-btn" data-tab="contact">聯絡</button>
+    <button class="tab-btn" data-tab="education">學歷</button>
+    <button class="tab-btn" data-tab="experience">經歷</button>
+    <button class="tab-btn" data-tab="other">其他</button>
+  </nav>
+
+  <main class="content">
+    <!-- Tab 1: 基本資料 -->
+    <section class="tab-panel active" id="tab-basic">
+      <div class="form-group">
+        <label for="lastName">姓</label>
+        <input type="text" id="lastName" name="lastName">
+      </div>
+      <div class="form-group">
+        <label for="firstName">名</label>
+        <input type="text" id="firstName" name="firstName">
+      </div>
+      <div class="form-group">
+        <label for="englishName">英文名</label>
+        <input type="text" id="englishName" name="englishName">
+      </div>
+      <div class="form-group">
+        <label for="gender">性別</label>
+        <select id="gender" name="gender">
+          <option value="">請選擇</option>
+          <option value="male">男</option>
+          <option value="female">女</option>
+          <option value="other">其他</option>
+          <option value="undisclosed">不透露</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="birthday">生日</label>
+        <input type="date" id="birthday" name="birthday">
+      </div>
+    </section>
+
+    <!-- Tab 2: 聯絡方式 -->
+    <section class="tab-panel" id="tab-contact">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email">
+      </div>
+      <div class="form-group">
+        <label for="phone">電話</label>
+        <input type="tel" id="phone" name="phone">
+      </div>
+      <div class="form-group">
+        <label for="address">地址</label>
+        <input type="text" id="address" name="address">
+      </div>
+      <div class="form-group">
+        <label for="linkedin">LinkedIn</label>
+        <input type="url" id="linkedin" name="linkedin">
+      </div>
+      <div class="form-group">
+        <label for="github">GitHub</label>
+        <input type="url" id="github" name="github">
+      </div>
+    </section>
+
+    <!-- Tab 3: 學歷 -->
+    <section class="tab-panel" id="tab-education">
+      <div id="education-list">
+        <!-- Education entries rendered by JS -->
+      </div>
+      <button type="button" class="add-btn" id="add-education">+ 新增學歷</button>
+    </section>
+
+    <!-- Tab 4: 工作經歷 -->
+    <section class="tab-panel" id="tab-experience">
+      <div id="experience-list">
+        <!-- Experience entries rendered by JS -->
+      </div>
+      <button type="button" class="add-btn" id="add-experience">+ 新增經歷</button>
+    </section>
+
+    <!-- Tab 5: 其他 -->
+    <section class="tab-panel" id="tab-other">
+      <div class="form-group">
+        <label for="skills">技能</label>
+        <textarea id="skills" name="skills" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="languages">語言</label>
+        <input type="text" id="languages" name="languages">
+      </div>
+      <div class="form-group">
+        <label for="certificates">證照</label>
+        <input type="text" id="certificates" name="certificates">
+      </div>
+      <div class="form-group">
+        <label for="salary">期望薪資</label>
+        <input type="text" id="salary" name="salary">
+      </div>
+      <div class="form-group">
+        <label for="available">可到職日</label>
+        <input type="text" id="available" name="available">
+      </div>
+      <div class="form-group">
+        <label for="autobiography">自傳</label>
+        <textarea id="autobiography" name="autobiography" rows="6"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <button type="button" class="btn btn-secondary" id="btn-save">儲存</button>
+    <button type="button" class="btn btn-primary" id="btn-fill" disabled>一鍵填入</button>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
