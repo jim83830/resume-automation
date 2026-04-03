@@ -209,6 +209,7 @@ function highlightField(el) {
 
 // ===== 帶編號欄位比對（education[0].school ↔ School1） =====
 
+// 帶數字後綴的規則，captured group 1 = 編號
 const INDEXED_EDUCATION_RULES = [
   { field: "school", patterns: [/^school(\d+)$/i] },
   { field: "major", patterns: [/^major(\d+)$/i] },
@@ -217,7 +218,9 @@ const INDEXED_EDUCATION_RULES = [
   { field: "session", patterns: [/^(?:edu_?)?(?:type|session|sdn)(\d+)$/i] },
   { field: "status", patterns: [/^graduate(\d+)$/i, /^edu_?status(\d+)$/i] },
   { field: "gpa", patterns: [/^gpa(\d+)$/i] },
+  { field: "expertise", patterns: [/^expertise(\d+)$/i, /^specialization(\d+)$/i, /^research_?area(\d+)$/i] },
   { field: "thesis", patterns: [/^thesis(\d+)$/i, /^paper(\d+)$/i] },
+  { field: "abstract", patterns: [/^abstract(\d+)$/i, /^paper_?desc(\d+)$/i, /^thesis_?desc(\d+)$/i] },
   { field: "from", patterns: [/^education_?from(\d+)$/i, /^edu_?start(\d+)$/i] },
   { field: "to", patterns: [/^education_?to(\d+)$/i, /^edu_?end(\d+)$/i] },
 ];
@@ -230,15 +233,24 @@ const INDEXED_EXPERIENCE_RULES = [
   { field: "to", patterns: [/^(?:job_?|work_?|exp_?)?(?:end|to)(\d+)$/i] },
 ];
 
+// 不帶編號的規則，預設對應第一筆（index=0）
+const UNINDEXED_EDUCATION_RULES = [
+  { field: "expertise", patterns: [/^p_?area$/i, /^research_?area$/i, /^specialization$/i, /^expertise$/i] },
+  { field: "thesis", patterns: [/^p_?name$/i, /^thesis$/i, /^paper_?(?:name|title)?$/i, /^dissertation$/i] },
+  { field: "abstract", patterns: [/^p_?desc$/i, /^paper_?(?:desc|abstract)$/i, /^thesis_?(?:desc|abstract)$/i] },
+];
+
 /**
- * 偵測帶數字後綴的欄位，回傳 { arrayKey, field, index } 或 null
+ * 偵測帶數字後綴或固定名稱的欄位，回傳 { arrayKey, field, index } 或 null
  * 例：name="School1" → { arrayKey: "education", field: "school", index: 0 }
+ * 例：name="PName"   → { arrayKey: "education", field: "thesis", index: 0 }
  */
 function matchIndexedField(clues) {
   const candidates = [clues.name, clues.id];
 
   for (const attr of candidates) {
     if (!attr) continue;
+    // 帶編號
     for (const rule of INDEXED_EDUCATION_RULES) {
       for (const re of rule.patterns) {
         const m = attr.match(re);
@@ -249,6 +261,17 @@ function matchIndexedField(clues) {
       for (const re of rule.patterns) {
         const m = attr.match(re);
         if (m) return { arrayKey: "experience", field: rule.field, index: parseInt(m[1]) - 1 };
+      }
+    }
+    // 不帶編號（預設 index=0）
+    for (const rule of UNINDEXED_EDUCATION_RULES) {
+      for (const re of rule.patterns) {
+        if (re.test(attr)) return { arrayKey: "education", field: rule.field, index: 0 };
+      }
+    }
+    for (const rule of UNINDEXED_EXPERIENCE_RULES) {
+      for (const re of rule.patterns) {
+        if (re.test(attr)) return { arrayKey: "experience", field: rule.field, index: 0 };
       }
     }
   }
