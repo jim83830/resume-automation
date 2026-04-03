@@ -3,6 +3,45 @@
  * 掃描表單欄位、比對履歷資料、自動填入
  */
 
+// ===== 工具函式 =====
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** name/id 屬性：以分隔符為邊界比對（底線、連字號、空白、字串頭尾） */
+function attrMatches(attrValue, keyword) {
+  if (!attrValue) return false;
+  const re = new RegExp("(^|[_\\-\\s])" + escapeRegex(keyword) + "($|[_\\-\\s])", "i");
+  return re.test(attrValue);
+}
+
+/** label/placeholder 文字：英文用 word boundary，中文用精確匹配 */
+function labelMatches(text, keyword) {
+  if (!text) return false;
+  // 中文關鍵字：需要精確匹配（避免「姓」匹配到「姓名」）
+  const hasChinese = /[\u4e00-\u9fff]/.test(keyword);
+  if (hasChinese) {
+    return text === keyword || text.startsWith(keyword + " ") || text.endsWith(" " + keyword);
+  }
+  // 英文關鍵字：word boundary
+  const re = new RegExp("\\b" + escapeRegex(keyword) + "\\b", "i");
+  return re.test(text);
+}
+
+/** 可見性檢查：處理 position: fixed/sticky 容器 */
+function isVisible(el) {
+  if (el.offsetWidth === 0 && el.offsetHeight === 0) {
+    return false;
+  }
+  if (el.offsetParent === null) {
+    const style = getComputedStyle(el);
+    if (style.display === "none") return false;
+    if (style.position !== "fixed" && style.position !== "sticky") return false;
+  }
+  return true;
+}
+
 // ===== 欄位線索蒐集 =====
 
 function getFieldClues(el) {
@@ -44,11 +83,10 @@ function matchField(clues, rules) {
     }
   }
 
-  // 優先度 2：name / id 屬性
+  // 優先度 2：name / id 屬性（word-boundary 比對）
   for (const [key, rule] of Object.entries(rules)) {
-    const nameId = clues.name + " " + clues.id;
     for (const keyword of rule.attrs) {
-      if (nameId.includes(keyword)) {
+      if (attrMatches(clues.name, keyword) || attrMatches(clues.id, keyword)) {
         return key;
       }
     }
@@ -56,9 +94,10 @@ function matchField(clues, rules) {
 
   // 優先度 3：label / placeholder / aria-label 文字
   for (const [key, rule] of Object.entries(rules)) {
-    const text = clues.label + " " + clues.placeholder + " " + clues.ariaLabel;
     for (const keyword of rule.labels) {
-      if (text.includes(keyword)) {
+      if (labelMatches(clues.label, keyword) ||
+          labelMatches(clues.placeholder, keyword) ||
+          labelMatches(clues.ariaLabel, keyword)) {
         return key;
       }
     }
@@ -76,35 +115,46 @@ function fillField(el, value) {
     return fillSelect(el, value);
   }
 
+  el.focus();
   el.value = value;
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
+  el.blur();
   highlightField(el);
   return true;
 }
 
 function fillSelect(el, value) {
   const valueLower = value.toLowerCase();
+  let matched = false;
+
   // 嘗試直接 value 匹配
   for (const opt of el.options) {
     if (opt.value.toLowerCase() === valueLower || opt.textContent.trim().toLowerCase() === valueLower) {
       el.value = opt.value;
-      el.dispatchEvent(new Event("change", { bubbles: true }));
-      highlightField(el);
-      return true;
+      matched = true;
+      break;
     }
   }
   // 嘗試部分匹配
-  for (const opt of el.options) {
-    const optText = opt.textContent.trim().toLowerCase();
-    const optVal = opt.value.toLowerCase();
-    if (optText.includes(valueLower) || valueLower.includes(optText) ||
-        optVal.includes(valueLower) || valueLower.includes(optVal)) {
-      el.value = opt.value;
-      el.dispatchEvent(new Event("change", { bubbles: true }));
-      highlightField(el);
-      return true;
+  if (!matched) {
+    for (const opt of el.options) {
+      const optText = opt.textContent.trim().toLowerCase();
+      const optVal = opt.value.toLowerCase();
+      if (optText.includes(valueLower) || valueLower.includes(optText) ||
+          optVal.includes(valueLower) || valueLower.includes(optVal)) {
+        el.value = opt.value;
+        matched = true;
+        break;
+      }
     }
+  }
+
+  if (matched) {
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    highlightField(el);
+    return true;
   }
   return false;
 }
@@ -115,10 +165,19 @@ function highlightField(el) {
   setTimeout(() => {
     el.style.outline = "";
     el.style.outlineOffset = "";
-  }, 3000);
+  }, 5000);
 }
 
 // ===== 掃描 & 填入流程 =====
+
+function resolveValue(matchedKey, data) {
+  // fullName 合併欄位
+  if (matchedKey === "fullName") {
+    const parts = [data.lastName, data.firstName].filter(Boolean);
+    return parts.join(" ") || "";
+  }
+  return data[matchedKey] || "";
+}
 
 function scanAndFill(data) {
   const elements = document.querySelectorAll(
@@ -130,24 +189,26 @@ function scanAndFill(data) {
   const details = [];
 
   elements.forEach((el) => {
-    // 跳過隱藏欄位
-    if (el.offsetParent === null && el.type !== "hidden") return;
+    if (!isVisible(el)) return;
 
     const clues = getFieldClues(el);
     const matchedKey = matchField(clues, GENERIC_RULES);
 
-    if (matchedKey && data[matchedKey]) {
-      const success = fillField(el, data[matchedKey]);
-      if (success) {
-        filled++;
-        details.push({ field: matchedKey, status: "filled" });
+    if (matchedKey) {
+      const value = resolveValue(matchedKey, data);
+      if (value) {
+        const success = fillField(el, value);
+        if (success) {
+          filled++;
+          details.push({ field: matchedKey, status: "filled" });
+        } else {
+          skipped++;
+          details.push({ field: matchedKey, status: "skipped", reason: "fill failed" });
+        }
       } else {
         skipped++;
-        details.push({ field: matchedKey, status: "skipped", reason: "fill failed" });
+        details.push({ field: matchedKey, status: "skipped", reason: "no data" });
       }
-    } else if (matchedKey) {
-      skipped++;
-      details.push({ field: matchedKey, status: "skipped", reason: "no data" });
     }
   });
 
@@ -161,7 +222,7 @@ function scanForm() {
 
   const fields = [];
   elements.forEach((el) => {
-    if (el.offsetParent === null) return;
+    if (!isVisible(el)) return;
     const clues = getFieldClues(el);
     const matched = matchField(clues, GENERIC_RULES);
     fields.push({

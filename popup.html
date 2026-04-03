@@ -94,14 +94,19 @@
         <label for="skills">技能</label>
         <textarea id="skills" name="skills" rows="3"></textarea>
       </div>
-      <div class="form-group">
-        <label for="languages">語言</label>
-        <input type="text" id="languages" name="languages">
+
+      <label class="section-label">語言</label>
+      <div id="language-list">
+        <!-- Language entries rendered by JS -->
       </div>
-      <div class="form-group">
-        <label for="certificates">證照</label>
-        <input type="text" id="certificates" name="certificates">
+      <button type="button" class="add-btn" id="add-language">+ 新增語言</button>
+
+      <label class="section-label">證照</label>
+      <div id="certificate-list">
+        <!-- Certificate entries rendered by JS -->
       </div>
+      <button type="button" class="add-btn" id="add-certificate">+ 新增證照</button>
+
       <div class="form-group">
         <label for="salary">期望薪資</label>
         <input type="text" id="salary" name="salary">

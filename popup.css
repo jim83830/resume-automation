@@ -143,6 +143,26 @@ body {
   background: rgba(255, 107, 107, 0.15);
 }
 
+.section-label {
+  display: block;
+  font-size: 12px;
+  color: #8888aa;
+  margin-bottom: 8px;
+  margin-top: 4px;
+}
+
+.entry-card--inline {
+  padding: 10px 12px;
+}
+
+.entry-card--inline .form-group {
+  margin-bottom: 8px;
+}
+
+.entry-card--inline .form-group:last-child {
+  margin-bottom: 0;
+}
+
 .add-btn {
   width: 100%;
   padding: 8px;

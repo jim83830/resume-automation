@@ -14,6 +14,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // --- Dynamic Entries ---
 
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
   function createEducationEntry(data = {}) {
     const card = document.createElement("div");
     card.className = "entry-card";
@@ -21,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <button type="button" class="remove-btn">&times;</button>
       <div class="form-group">
         <label>學校</label>
-        <input type="text" name="edu-school" value="${data.school || ""}">
+        <input type="text" name="edu-school" value="${escapeHtml(data.school || "")}">
       </div>
       <div class="form-group">
         <label>學位</label>
@@ -36,15 +42,19 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
       <div class="form-group">
         <label>科系</label>
-        <input type="text" name="edu-major" value="${data.major || ""}">
+        <input type="text" name="edu-major" value="${escapeHtml(data.major || "")}">
       </div>
       <div class="form-group">
         <label>期間</label>
-        <input type="text" name="edu-period" value="${data.period || ""}" placeholder="例：2018 - 2022">
+        <input type="text" name="edu-period" value="${escapeHtml(data.period || "")}" placeholder="例：2018 - 2022">
       </div>
       <div class="form-group">
         <label>GPA</label>
-        <input type="text" name="edu-gpa" value="${data.gpa || ""}">
+        <input type="text" name="edu-gpa" value="${escapeHtml(data.gpa || "")}">
+      </div>
+      <div class="form-group">
+        <label>論文名稱</label>
+        <input type="text" name="edu-thesis" value="${escapeHtml(data.thesis || "")}" placeholder="選填">
       </div>
     `;
     card.querySelector(".remove-btn").addEventListener("click", () => {
@@ -62,19 +72,19 @@ document.addEventListener("DOMContentLoaded", () => {
       <button type="button" class="remove-btn">&times;</button>
       <div class="form-group">
         <label>公司</label>
-        <input type="text" name="exp-company" value="${data.company || ""}">
+        <input type="text" name="exp-company" value="${escapeHtml(data.company || "")}">
       </div>
       <div class="form-group">
         <label>職稱</label>
-        <input type="text" name="exp-title" value="${data.title || ""}">
+        <input type="text" name="exp-title" value="${escapeHtml(data.title || "")}">
       </div>
       <div class="form-group">
         <label>期間</label>
-        <input type="text" name="exp-period" value="${data.period || ""}" placeholder="例：2022/03 - 2024/01">
+        <input type="text" name="exp-period" value="${escapeHtml(data.period || "")}" placeholder="例：2022/03 - 2024/01">
       </div>
       <div class="form-group">
         <label>描述</label>
-        <textarea name="exp-description" rows="3">${data.description || ""}</textarea>
+        <textarea name="exp-description" rows="3">${escapeHtml(data.description || "")}</textarea>
       </div>
     `;
     card.querySelector(".remove-btn").addEventListener("click", () => {
@@ -85,11 +95,59 @@ document.addEventListener("DOMContentLoaded", () => {
     return card;
   }
 
+  function createLanguageEntry(data = {}) {
+    const card = document.createElement("div");
+    card.className = "entry-card entry-card--inline";
+    card.innerHTML = `
+      <button type="button" class="remove-btn">&times;</button>
+      <div class="form-group">
+        <label>語言</label>
+        <input type="text" name="lang-name" value="${escapeHtml(data.name || "")}" placeholder="例：英文">
+      </div>
+      <div class="form-group">
+        <label>程度</label>
+        <input type="text" name="lang-level" value="${escapeHtml(data.level || "")}" placeholder="例：TOEIC 900">
+      </div>
+    `;
+    card.querySelector(".remove-btn").addEventListener("click", () => {
+      if (document.querySelectorAll("#language-list .entry-card").length > 1) {
+        card.remove();
+      }
+    });
+    return card;
+  }
+
+  function createCertificateEntry(data = {}) {
+    const card = document.createElement("div");
+    card.className = "entry-card entry-card--inline";
+    card.innerHTML = `
+      <button type="button" class="remove-btn">&times;</button>
+      <div class="form-group">
+        <label>證照名稱</label>
+        <input type="text" name="cert-name" value="${escapeHtml(data.name || "")}">
+      </div>
+      <div class="form-group">
+        <label>發證單位</label>
+        <input type="text" name="cert-issuer" value="${escapeHtml(data.issuer || "")}">
+      </div>
+    `;
+    card.querySelector(".remove-btn").addEventListener("click", () => {
+      if (document.querySelectorAll("#certificate-list .entry-card").length > 1) {
+        card.remove();
+      }
+    });
+    return card;
+  }
+
   // Initialize with one empty entry each
   const eduList = document.getElementById("education-list");
   const expList = document.getElementById("experience-list");
+  const langList = document.getElementById("language-list");
+  const certList = document.getElementById("certificate-list");
   eduList.appendChild(createEducationEntry());
   expList.appendChild(createExperienceEntry());
+  langList.appendChild(createLanguageEntry());
+  certList.appendChild(createCertificateEntry());
 
   document.getElementById("add-education").addEventListener("click", () => {
     eduList.appendChild(createEducationEntry());
@@ -97,6 +155,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("add-experience").addEventListener("click", () => {
     expList.appendChild(createExperienceEntry());
+  });
+
+  document.getElementById("add-language").addEventListener("click", () => {
+    langList.appendChild(createLanguageEntry());
+  });
+
+  document.getElementById("add-certificate").addEventListener("click", () => {
+    certList.appendChild(createCertificateEntry());
   });
 
   // --- Save ---
@@ -112,6 +178,7 @@ document.addEventListener("DOMContentLoaded", () => {
         major: card.querySelector('[name="edu-major"]').value.trim(),
         period: card.querySelector('[name="edu-period"]').value.trim(),
         gpa: card.querySelector('[name="edu-gpa"]').value.trim(),
+        thesis: card.querySelector('[name="edu-thesis"]').value.trim(),
       });
     });
 
@@ -122,6 +189,22 @@ document.addEventListener("DOMContentLoaded", () => {
         title: card.querySelector('[name="exp-title"]').value.trim(),
         period: card.querySelector('[name="exp-period"]').value.trim(),
         description: card.querySelector('[name="exp-description"]').value.trim(),
+      });
+    });
+
+    const languages = [];
+    document.querySelectorAll("#language-list .entry-card").forEach((card) => {
+      languages.push({
+        name: card.querySelector('[name="lang-name"]').value.trim(),
+        level: card.querySelector('[name="lang-level"]').value.trim(),
+      });
+    });
+
+    const certificates = [];
+    document.querySelectorAll("#certificate-list .entry-card").forEach((card) => {
+      certificates.push({
+        name: card.querySelector('[name="cert-name"]').value.trim(),
+        issuer: card.querySelector('[name="cert-issuer"]').value.trim(),
       });
     });
 
@@ -139,8 +222,8 @@ document.addEventListener("DOMContentLoaded", () => {
       education,
       experience,
       skills: val("skills"),
-      languages: val("languages"),
-      certificates: val("certificates"),
+      languages,
+      certificates,
       salary: val("salary"),
       available: val("available"),
       autobiography: val("autobiography"),
@@ -182,8 +265,6 @@ document.addEventListener("DOMContentLoaded", () => {
     set("linkedin", data.linkedin);
     set("github", data.github);
     set("skills", data.skills);
-    set("languages", data.languages);
-    set("certificates", data.certificates);
     set("salary", data.salary);
     set("available", data.available);
     set("autobiography", data.autobiography);
@@ -204,6 +285,24 @@ document.addEventListener("DOMContentLoaded", () => {
       : [{}];
     expEntries.forEach((entry) => {
       expList.appendChild(createExperienceEntry(entry));
+    });
+
+    // Languages
+    langList.innerHTML = "";
+    const langEntries = data.languages && Array.isArray(data.languages) && data.languages.length > 0
+      ? data.languages
+      : [{}];
+    langEntries.forEach((entry) => {
+      langList.appendChild(createLanguageEntry(entry));
+    });
+
+    // Certificates
+    certList.innerHTML = "";
+    const certEntries = data.certificates && Array.isArray(data.certificates) && data.certificates.length > 0
+      ? data.certificates
+      : [{}];
+    certEntries.forEach((entry) => {
+      certList.appendChild(createCertificateEntry(entry));
     });
   }
 

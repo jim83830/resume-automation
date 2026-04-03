@@ -6,6 +6,11 @@
  * - labels: label/placeholder 文字的關鍵字（小寫比對）
  */
 const GENERIC_RULES = {
+  fullName: {
+    autocomplete: ["name"],
+    attrs: ["full_name", "fullname", "your_name", "applicant_name", "candidate_name"],
+    labels: ["full name", "your name", "applicant name", "姓名", "全名"],
+  },
   lastName: {
     autocomplete: ["family-name"],
     attrs: ["last_name", "lastname", "family_name", "familyname", "lname", "surname"],

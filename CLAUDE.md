@@ -106,7 +106,8 @@ resume-filler/
         "degree": "",
         "major": "",
         "period": "",
-        "gpa": ""
+        "gpa": "",
+        "thesis": ""
       }
     ],
 
@@ -122,11 +123,15 @@ resume-filler/
 
     // 技能與其他
     "skills": "",
-    "languages": "",
-    "certificates": "",
+    "languages": [
+      { "name": "", "level": "" }
+    ],
+    "certificates": [
+      { "name": "", "issuer": "" }
+    ],
     "salary": "",
     "available": "",
-    "selfIntro": ""
+    "autobiography": ""
   }
 }
 ```
