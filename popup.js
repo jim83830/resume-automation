@@ -98,4 +98,66 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("add-experience").addEventListener("click", () => {
     expList.appendChild(createExperienceEntry());
   });
+
+  // --- Save ---
+
+  function collectFormData() {
+    const val = (id) => document.getElementById(id).value.trim();
+
+    const education = [];
+    document.querySelectorAll("#education-list .entry-card").forEach((card) => {
+      education.push({
+        school: card.querySelector('[name="edu-school"]').value.trim(),
+        degree: card.querySelector('[name="edu-degree"]').value,
+        major: card.querySelector('[name="edu-major"]').value.trim(),
+        period: card.querySelector('[name="edu-period"]').value.trim(),
+        gpa: card.querySelector('[name="edu-gpa"]').value.trim(),
+      });
+    });
+
+    const experience = [];
+    document.querySelectorAll("#experience-list .entry-card").forEach((card) => {
+      experience.push({
+        company: card.querySelector('[name="exp-company"]').value.trim(),
+        title: card.querySelector('[name="exp-title"]').value.trim(),
+        period: card.querySelector('[name="exp-period"]').value.trim(),
+        description: card.querySelector('[name="exp-description"]').value.trim(),
+      });
+    });
+
+    return {
+      lastName: val("lastName"),
+      firstName: val("firstName"),
+      englishName: val("englishName"),
+      gender: val("gender"),
+      birthday: val("birthday"),
+      email: val("email"),
+      phone: val("phone"),
+      address: val("address"),
+      linkedin: val("linkedin"),
+      github: val("github"),
+      education,
+      experience,
+      skills: val("skills"),
+      languages: val("languages"),
+      certificates: val("certificates"),
+      salary: val("salary"),
+      available: val("available"),
+      autobiography: val("autobiography"),
+    };
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2000);
+  }
+
+  document.getElementById("btn-save").addEventListener("click", () => {
+    const resumeData = collectFormData();
+    chrome.storage.local.set({ resumeData }, () => {
+      showToast("已儲存");
+    });
+  });
 });
