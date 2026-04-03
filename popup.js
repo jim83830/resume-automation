@@ -160,4 +160,55 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast("已儲存");
     });
   });
+
+  // --- Load ---
+
+  function loadFormData(data) {
+    if (!data) return;
+
+    const set = (id, value) => {
+      const el = document.getElementById(id);
+      if (el && value) el.value = value;
+    };
+
+    set("lastName", data.lastName);
+    set("firstName", data.firstName);
+    set("englishName", data.englishName);
+    set("gender", data.gender);
+    set("birthday", data.birthday);
+    set("email", data.email);
+    set("phone", data.phone);
+    set("address", data.address);
+    set("linkedin", data.linkedin);
+    set("github", data.github);
+    set("skills", data.skills);
+    set("languages", data.languages);
+    set("certificates", data.certificates);
+    set("salary", data.salary);
+    set("available", data.available);
+    set("autobiography", data.autobiography);
+
+    // Education
+    eduList.innerHTML = "";
+    const eduEntries = data.education && data.education.length > 0
+      ? data.education
+      : [{}];
+    eduEntries.forEach((entry) => {
+      eduList.appendChild(createEducationEntry(entry));
+    });
+
+    // Experience
+    expList.innerHTML = "";
+    const expEntries = data.experience && data.experience.length > 0
+      ? data.experience
+      : [{}];
+    expEntries.forEach((entry) => {
+      expList.appendChild(createExperienceEntry(entry));
+    });
+  }
+
+  // Load on startup
+  chrome.storage.local.get("resumeData", (result) => {
+    loadFormData(result.resumeData);
+  });
 });
