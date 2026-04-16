@@ -218,7 +218,7 @@ const INDEXED_EDUCATION_RULES = [
   { field: "session", patterns: [/^(?:edu_?)?(?:type|session|sdn)(\d+)$/i] },
   { field: "status", patterns: [/^graduate(\d+)$/i, /^edu_?status(\d+)$/i] },
   { field: "gpa", patterns: [/^gpa(\d+)$/i] },
-  { field: "expertise", patterns: [/^expertise(\d+)$/i, /^specialization(\d+)$/i, /^research_?area(\d+)$/i] },
+  { field: "_skills", patterns: [/^expertise(\d+)$/i, /^specialization(\d+)$/i, /^specialty(\d+)$/i, /^research_?area(\d+)$/i] },
   { field: "thesis", patterns: [/^thesis(\d+)$/i, /^paper(\d+)$/i] },
   { field: "abstract", patterns: [/^abstract(\d+)$/i, /^paper_?desc(\d+)$/i, /^thesis_?desc(\d+)$/i] },
   { field: "from", patterns: [/^education_?from(\d+)$/i, /^edu_?start(\d+)$/i] },
@@ -235,7 +235,7 @@ const INDEXED_EXPERIENCE_RULES = [
 
 // 不帶編號的規則，預設對應第一筆（index=0）
 const UNINDEXED_EDUCATION_RULES = [
-  { field: "expertise", patterns: [/^p_?area$/i, /^research_?area$/i, /^specialization$/i, /^expertise$/i] },
+  { field: "_skills", patterns: [/^p_?area$/i, /^research_?area$/i, /^specialization$/i, /^expertise$/i] },
   { field: "thesis", patterns: [/^p_?name$/i, /^thesis$/i, /^paper_?(?:name|title)?$/i, /^dissertation$/i] },
   { field: "abstract", patterns: [/^p_?desc$/i, /^paper_?(?:desc|abstract)$/i, /^thesis_?(?:desc|abstract)$/i] },
 ];
@@ -274,6 +274,9 @@ function matchIndexedField(clues) {
 }
 
 function resolveIndexedValue(match, data) {
+  // _skills: 帶編號但對應到 flat 的 skills（如 MajorCategory1~5）
+  if (match.field === "_skills") return data.skills || "";
+
   const arr = data[match.arrayKey];
   if (!Array.isArray(arr) || !arr[match.index]) return "";
   return arr[match.index][match.field] || "";

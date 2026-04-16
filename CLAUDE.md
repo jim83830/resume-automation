@@ -110,7 +110,6 @@ resume-filler/
         "from": "",
         "to": "",
         "gpa": "",
-        "expertise": "",
         "thesis": "",
         "abstract": ""
       }

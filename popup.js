@@ -85,10 +85,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <input type="text" name="edu-gpa" value="${escapeHtml(data.gpa || "")}">
       </div>
       <div class="form-group">
-        <label>研究專長</label>
-        <input type="text" name="edu-expertise" value="${escapeHtml(data.expertise || "")}" placeholder="選填">
-      </div>
-      <div class="form-group">
         <label>論文名稱</label>
         <input type="text" name="edu-thesis" value="${escapeHtml(data.thesis || "")}" placeholder="選填">
       </div>
@@ -237,7 +233,6 @@ document.addEventListener("DOMContentLoaded", () => {
         from: card.querySelector('[name="edu-from"]').value.trim(),
         to: card.querySelector('[name="edu-to"]').value.trim(),
         gpa: card.querySelector('[name="edu-gpa"]').value.trim(),
-        expertise: card.querySelector('[name="edu-expertise"]').value.trim(),
         thesis: card.querySelector('[name="edu-thesis"]').value.trim(),
         abstract: card.querySelector('[name="edu-abstract"]').value.trim(),
       };

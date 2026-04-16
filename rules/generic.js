@@ -64,7 +64,7 @@ const GENERIC_RULES = {
   skills: {
     autocomplete: [],
     attrs: ["skills", "skill"],
-    labels: ["skills", "技能", "專長"],
+    labels: ["skills", "技能", "專長", "所學專長", "研究領域"],
   },
   languages: {
     autocomplete: [],
