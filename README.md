@@ -1,5 +1,7 @@
 # 📋 履歷快填助手 — Resume Auto-Filler
 
+> ⚠️ **開發中（Work in Progress）** — 功能尚未穩定，尚未發布。
+
 一個 Chrome Extension，讓你只需填寫一次履歷資料，就能在各公司招募頁面一鍵自動填入表單。
 
 ## 痛點
